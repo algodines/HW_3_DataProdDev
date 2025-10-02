@@ -1,0 +1,111 @@
+---
+title: "HW3: Should You Redesign the Website? [Mario Kart Color Pallete]"
+output: pdf_document
+date: "2025-10-02"
+fontsize: 12pt
+geometry: margin=1in
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.align = "center", fig.width = 7, fig.height = 4)
+```
+
+
+```{r}
+library(tidyverse)
+library(broom)
+library(colorfindr)
+library(scales)
+```
+
+# Obtaining hex codes from Mario Kart Pallete
+
+```{r}
+
+# Part 3 (technically)
+mario_kart_colors <- get_colors("mario_kart.jpg")
+head(mario_kart_colors)
+
+#Randomize colors (it was showing all white T^T)
+unique_hex <- mario_kart_colors %>%
+  distinct(col_hex) %>%
+  pull(col_hex)
+set.seed(42)  
+rand_hex <- sample(unique_hex, 12)
+
+show_col(rand_hex)
+```
+
+# Assigning colors from pallete
+
+```{r}
+data <- read.csv("homework3_data.csv")
+# Using a categorical Pallete
+
+data$design <- factor(data$design, levels = c(0,1), labels = c("Old", "New"))
+
+pallete <- c("Old" = "#B46C78",
+             "New" = "#7ED7D5")
+```
+
+# PLOT 1
+
+```{r}
+ggplot(data, aes(x = design, y = sales, fill = design)) +
+  geom_boxplot(width = 0.5, alpha = 0.95, color = "black") +
+  scale_fill_manual(values = pallete, guide = "none") +
+  labs(title = "Sales by Design", x = NULL, y = "Sale amount ($)") +
+  theme_minimal(base_size = 11)
+```
+
+# Plot TWO
+```{r}
+ggplot(data, aes(x = items, y = sales, color = design)) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.6) +
+  geom_smooth(method = "loess", se = TRUE) +
+  scale_color_manual(values = pallete, name = "Design") +
+  labs(title = "Items vs Sales by Design",
+       x = "Items in cart", y = "Sale amount ($)") +
+  theme_minimal(base_size = 11)
+```
+
+#Support One
+
+```{r}
+#Mean 
+
+mean_old <- mean(data$sales[data$design == "Old"])
+mean_new <- mean(data$sales[data$design == "New"])
+diff_new_old <- mean_new - mean_old
+mean_old; mean_new; diff_new_old
+```
+
+# Support Two
+
+```{r}
+#Conf. Int.
+t_test <- t.test(sales ~ design, data = data, var.equal = FALSE)
+t_test
+
+```
+
+# Suggestion
+
+Overall, based on the analysis, I would recommend the company proceed with the website redesign.
+
+Statistically proven, the average sales of old designs were $`r round(mean_old,2)` while the average sales of the new design are $`r round(mean_new,2)`. This means there would be an estimated $`r round(diff_new_old,2)` per customer increase. Even if we account for some uncertainty, the true increase is almost certainly between about $2.80 and $4.55. Even with the lowest value being $2.80, that would still be above the $1.80 threshold. 
+
+Because of these two statistical evidences, we can be confident that this redesign will meet the goal. 
+
+
+Additional to this, Plot One shows the sale distribution with the new design, which is above the old design.
+On Plot Two, across different numbers of items, the sales overall remain higher with the new design. 
+
+Combining both statistical evidence, these plots show the central tendency and the relationship it will have between items and sales, further reinforcing the positive effect the website redesign will have on the company.
+
+
+
+
+
+
+
